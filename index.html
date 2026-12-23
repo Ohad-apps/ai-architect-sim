@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>מגן־עדן ביטוח — תביעות במייל | אב־טיפוס</title>
+<style>
+:root{--ink:#141414;--paper:#faf8f4;--line:#141414;--muted:#6b675f;--accent:#0b5cad;--bad:#b3261e;--ok:#177245;--warn:#fff3d6}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"Heebo","Assistant",system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.55}
+header{border-bottom:3px double var(--line);padding:20px 18px 14px;max-width:760px;margin:0 auto}
+h1{font-size:30px;margin:0;font-weight:900;letter-spacing:-.5px}
+.sub{color:var(--muted);font-size:14px;margin-top:4px}
+.counts{display:flex;gap:18px;margin-top:14px;font-size:15px}
+.counts b{font-size:24px;display:block;line-height:1}
+main{max-width:760px;margin:0 auto;padding:14px 18px 60px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 0 12px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;font-size:15px;cursor:pointer;font-family:inherit}
+.chip.on{background:var(--ink);color:#fff}
+.case{border-top:1.5px solid var(--line);padding:14px 2px;cursor:pointer;background:transparent;width:100%;text-align:right;font-family:inherit;color:inherit;border-left:0;border-right:0;border-bottom:0}
+.case:active{background:#f0ece2}
+.case .top{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.case h2{font-size:19px;margin:0;font-weight:800}
+.num{font-variant-numeric:tabular-nums;color:var(--muted);font-size:14px;white-space:nowrap}
+.meta{color:var(--muted);font-size:14px;margin-top:2px}
+.sum{font-size:15px;margin-top:6px}
+.tags{margin-top:8px;display:flex;gap:6px;flex-wrap:wrap}
+.tag{font-size:12.5px;border:1px solid var(--line);border-radius:4px;padding:1px 8px;background:#fff}
+.tag.bad{border-color:var(--bad);color:var(--bad)}
+.tag.ok{border-color:var(--ok);color:var(--ok)}
+.tag.warn{background:var(--warn)}
+.closed{opacity:.45}
+.back{background:none;border:0;font-family:inherit;font-size:16px;cursor:pointer;padding:6px 0;color:var(--accent)}
+section{border-top:1.5px solid var(--line);padding:16px 0}
+section h3{margin:0 0 10px;font-size:17px;font-weight:900}
+.email{background:#fff;border:1px solid #d8d2c4;border-radius:10px;padding:14px;margin-bottom:10px}
+.email .from{font-size:13.5px;color:var(--muted)}
+.email .subj{font-weight:800;margin:2px 0 6px}
+.email p{margin:0;font-size:15px;white-space:pre-wrap}
+ul{margin:0;padding-inline-start:20px}
+li{margin:3px 0;font-size:15px}
+.file{font-size:14.5px}
+.file s{color:var(--muted)}
+textarea{width:100%;min-height:110px;border:1.5px solid var(--line);border-radius:10px;padding:12px;font-family:inherit;font-size:15px;line-height:1.55;background:#fff;resize:vertical}
+.draftbox{background:#fff;border:1px solid #d8d2c4;border-radius:10px;padding:14px;font-size:15px;white-space:pre-wrap}
+.btn{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:9px 20px;font-size:15.5px;font-family:inherit;cursor:pointer;font-weight:700}
+.btn.primary{background:var(--ink);color:#fff}
+.btn.ok{border-color:var(--ok);color:var(--ok)}
+.btn.bad{border-color:var(--bad);color:var(--bad)}
+.btn:active{transform:scale(.98)}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;align-items:center}
+select{font-family:inherit;font-size:15.5px;padding:9px;border:1.5px solid var(--line);border-radius:999px;background:#fff}
+.note{font-size:13.5px;color:var(--muted)}
+.rej{background:#fdf0ef;border:1.5px solid var(--bad);border-radius:10px;padding:14px}
+footer{max-width:760px;margin:0 auto;padding:0 18px 40px;color:var(--muted);font-size:13px}
+.conf{font-variant-numeric:tabular-nums}
+</style>
+</head>
+<body>
+<header>
+  <h1>מגן־עדן ביטוח</h1>
+  <div class="sub">תביעות במייל — אב־טיפוס סימולציה, קייס 01. כל הלקוחות והנתונים דמיוניים.</div>
+  <div class="counts">
+    <div><b id="cActive">–</b>תיקים פעילים</div>
+    <div><b id="cClosed">–</b>נסגרו</div>
+    <div><b id="cReview">–</b>ממתינים לביקורת</div>
+  </div>
+</header>
+<main id="app"><p class="note">טוען תיבה…</p></main>
+<footer>
+  הסיווג, הסיכומים והטיוטות חושבו מראש על ידי Nemotron 3.5 Super VL (NVIDIA) ונטמעו ב־data.json. אין מפתח API בדפדפן.
+  <div class="row"><button class="btn" onclick="resetSim()">איפוס הסימולציה</button></div>
+</footer>
+<script>
+let DATA=null, filter="הכל", openCase=null;
+const KEY="ai-architect-sim-01-v1";
+let state=JSON.parse(localStorage.getItem(KEY)||"{}");
+const save=()=>localStorage.setItem(KEY,JSON.stringify(state));
+const st=n=>state[n]||(state[n]={});
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+fetch("data.json").then(r=>r.json()).then(d=>{DATA=d;render();})
+ .catch(()=>{document.getElementById("app").innerHTML='<p>לא הצלחתי לטעון את data.json</p>';});
+
+function handlerOf(c){return st(c.case_number).handler||c.handler;}
+function statusOf(c){return st(c.case_number).status||"active";}
+function folderOf(c){const h=DATA.handlers.find(x=>x.name===handlerOf(c));return h?h.folder:c.folder;}
+
+function counts(){
+  const cs=DATA.cases;
+  document.getElementById("cActive").textContent=cs.filter(c=>statusOf(c)==="active").length;
+  document.getElementById("cClosed").textContent=cs.filter(c=>statusOf(c)==="closed").length;
+  document.getElementById("cReview").textContent=cs.filter(c=>!st(c.case_number).feedback&&statusOf(c)==="active").length;
+}
+
+function render(){counts(); openCase?renderDetail():renderList(); window.scrollTo(0,0);}
+
+function renderList(){
+  const folders=["הכל",...DATA.handlers.map(h=>h.name+" · "+h.folder)];
+  let h='<div class="chips">'+folders.map(f=>{
+    const name=f==="הכל"?"הכל":f.split(" · ")[0];
+    const n=name==="הכל"?DATA.cases.length:DATA.cases.filter(c=>handlerOf(c)===name).length;
+    return `<button class="chip ${filter===name?"on":""}" onclick="filter='${name}';render()">${esc(f)} (${n})</button>`;
+  }).join("")+"</div>";
+  const list=DATA.cases.filter(c=>filter==="הכל"||handlerOf(c)===filter);
+  h+=list.map(c=>{
+    const s=st(c.case_number), closed=statusOf(c)==="closed";
+    const tags=[`<span class="tag">${esc(folderOf(c))}</span>`,
+      `<span class="tag conf">ביטחון ${Math.round(c.confidence*100)}%</span>`];
+    if(c.missing_docs.length)tags.push(`<span class="tag warn">חסרים ${c.missing_docs.length} מסמכים</span>`);
+    if(c.rejection_opinion)tags.push('<span class="tag bad">מועמד לדחייה — לאישור שירה</span>');
+    if(s.feedback==="ok")tags.push('<span class="tag ok">הסיווג אושר ✓</span>');
+    if(s.feedback==="rerouted")tags.push('<span class="tag ok">נותב מחדש ✓</span>');
+    if(closed)tags.push('<span class="tag">נסגר</span>');
+    return `<button class="case ${closed?"closed":""}" onclick="openCase=${c.case_number};render()">
+      <div class="top"><h2>${esc(c.title)}</h2><span class="num">תיק ${c.case_number}</span></div>
+      <div class="meta">${esc(c.type)} · מטפל/ת: ${esc(handlerOf(c))} · ${c.email_ids.length} מיילים</div>
+      <div class="sum">${esc(c.summary)}</div>
+      <div class="tags">${tags.join("")}</div></button>`;
+  }).join("");
+  document.getElementById("app").innerHTML=h;
+}
+
+function renderDetail(){
+  const c=DATA.cases.find(x=>x.case_number===openCase), s=st(c.case_number);
+  const emails=c.email_ids.map(id=>DATA.emails.find(e=>e.id===id));
+  let h=`<button class="back" onclick="openCase=null;render()">→ חזרה לתיבה</button>
+  <h2 style="font-size:26px;margin:4px 0">${esc(c.title)}</h2>
+  <div class="meta">תיק ${c.case_number} · ${esc(c.type)} · תיקייה: ${esc(folderOf(c))} · מטפל/ת: ${esc(handlerOf(c))}
+   · ביטחון סיווג <span class="conf">${Math.round(c.confidence*100)}%</span> · הערכת עלות: ${esc(c.estimated_cost)}</div>`;
+
+  h+=`<section><h3>המיילים שהגיעו</h3>`+emails.map(e=>`<div class="email">
+    <div class="from">${esc(e.name)} · ${esc(e.from)} · ${esc(e.date)}</div>
+    <div class="subj">${esc(e.subject)}</div><p>${esc(e.body)}</p></div>`).join("")+"</section>";
+
+  h+=`<section><h3>קבצים, מקוטלגים מחדש</h3><ul>`+
+    c.files.map(f=>`<li class="file"><s>${esc(f.original)}</s> ← <b>${esc(f.renamed)}</b></li>`).join("")+"</ul></section>";
+
+  h+=`<section><h3>טיוטת סיכום תביעה — לאישור המטפל</h3>
+    <textarea id="draft" oninput="st(${c.case_number}).draft=this.value;save()">${esc(s.draft??c.draft)}</textarea>
+    <div class="row"><button class="btn primary" onclick="st(${c.case_number}).approved=true;save();render()">${s.approved?"אושר ✓":"אישור הטיוטה"}</button>
+    <span class="note">אפשר לערוך לפני אישור. העריכה נשמרת במכשיר.</span></div></section>`;
+
+  if(c.missing_docs.length){
+    h+=`<section><h3>מסמכים חסרים</h3><ul>${c.missing_docs.map(m=>"<li>"+esc(m)+"</li>").join("")}</ul>
+    <h3 style="margin-top:16px">טיוטת מייל ללקוח</h3><div class="draftbox">${esc(c.missing_email||"")}</div>
+    <div class="row"><button class="btn" onclick="st(${c.case_number}).missingSent=true;save();render()">${s.missingSent?"נשלח ללקוח ✓ (סימולציה)":"שליחה ללקוח (סימולציה)"}</button></div></section>`;
+  } else {
+    h+=`<section><h3>מסמכים חסרים</h3><p>לא חסר כלום. התיק מוכן לטיפול.</p></section>`;
+  }
+
+  h+=`<section><h3>אישור אוטומטי שנשלח ללקוח</h3><div class="draftbox">${esc(c.auto_ack)}</div></section>`;
+
+  if(c.rejection_opinion){
+    h+=`<section><div class="rej"><h3>חוות דעת דחייה — החלטה של שירה בלבד</h3>
+    <p style="margin:0">${esc(c.rejection_opinion)}</p>
+    <div class="row"><button class="btn bad" onclick="st(${c.case_number}).rejectionApproved=true;save();render()">${s.rejectionApproved?"שירה אישרה דחייה ✓":"שירה: אישור דחייה"}</button>
+    <button class="btn ok" onclick="st(${c.case_number}).rejectionApproved=false;save();render()">שירה: לא לדחות, להמשיך טיפול</button></div>
+    <p class="note">המודל רק מציע. אין דחייה אוטומטית.</p></div></section>`;
+  }
+
+  h+=`<section><h3>ביקורת צוות על הסיווג</h3>
+    <p class="note">המודל מזכיר: כל קטלוג צריך ביקורת. הגיע למטפל הנכון?</p>
+    <div class="row">
+      <button class="btn ok" onclick="st(${c.case_number}).feedback='ok';save();render()">${s.feedback==="ok"?"סומן נכון ✓":"נכון ✓"}</button>
+      <button class="btn bad" onclick="document.getElementById('reroute').style.display='flex'">לא נכון ✗</button>
+    </div>
+    <div class="row" id="reroute" style="display:${s.feedback==="rerouted"?"flex":"none"}">
+      <span>להעביר ל:</span>
+      <select id="newHandler">${DATA.handlers.filter(x=>x.name!==handlerOf(c)).map(x=>`<option value="${esc(x.name)}">${esc(x.name)} · ${esc(x.folder)}</option>`).join("")}</select>
+      <button class="btn primary" onclick="reroute(${c.case_number})">ניתוב מחדש</button>
+    </div>
+    ${s.feedback==="rerouted"?'<p class="note">נותב מחדש. התיקון נשמר וילמד את המודל לפעם הבאה.</p>':""}
+  </section>`;
+
+  const closed=statusOf(c)==="closed";
+  h+=`<section><div class="row">
+    <button class="btn" onclick="st(${c.case_number}).status='${closed?"active":"closed"}';save();render()">${closed?"פתיחה מחדש של התיק":"סגירת התיק"}</button>
+  </div></section>`;
+  document.getElementById("app").innerHTML=h;
+}
+
+function reroute(n){
+  const s=st(n); s.handler=document.getElementById("newHandler").value; s.feedback="rerouted"; save(); render();
+}
+function resetSim(){state={};save();openCase=null;filter="הכל";render();}
+</script>
+</body>
+</html>
